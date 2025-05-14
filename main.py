@@ -65,40 +65,49 @@ def handle_text(update: Update, context: CallbackContext) -> None:
     text = update.message.text
     data = user_data[user_id]
 
+    ALLOWED_COLORS = ['black', 'white', 'gold', 'navy', 'maroon']
+    
     if data['step'] == 'x_position':
         try:
-            x = int(text)
-            if x < 1 or x > 2:
-                update.message.reply_text('الرجاء إدخال رقم من 1 إلى 2')
+            x = float(text)
+            if x < 0 or x > 2:
+                update.message.reply_text('Please enter a number between 0 and 2')
                 return
-            # تحويل الإدخال إلى موضع فعلي
             img = Image.open(BytesIO(data['certificate']))
-            data['x_position'] = (img.width * x) // 2
+            data['x_position'] = int(img.width * (x / 2))
             data['step'] = 'y_position'
-            update.message.reply_text('حسناً، الآن أرسل الإحداثي الرأسي (Y) من 1 إلى 2')
+            update.message.reply_text('Now send the vertical position (Y) between 0 and 2')
         except ValueError:
-            update.message.reply_text('الرجاء إدخال رقم من 1 إلى 2')
+            update.message.reply_text('Please enter a valid number between 0 and 2')
 
     elif data['step'] == 'y_position':
         try:
-            y = int(text)
-            data['y_position'] = y
+            y = float(text)
+            if y < 0 or y > 2:
+                update.message.reply_text('Please enter a number between 0 and 2')
+                return
+            img = Image.open(BytesIO(data['certificate']))
+            data['y_position'] = int(img.height * (y / 2))
             data['step'] = 'font_size'
-            update.message.reply_text('ما حجم الخط الذي تريده؟')
+            update.message.reply_text('What font size do you want?')
         except ValueError:
-            update.message.reply_text('الرجاء إدخال رقم صحيح للإحداثي الرأسي')
+            update.message.reply_text('Please enter a valid number between 0 and 2')
 
     elif data['step'] == 'font_size':
         try:
             size = int(text)
             data['font_size'] = size
             data['step'] = 'text_color'
-            update.message.reply_text('ما لون النص الذي تريده؟ (مثال: black, white, #000000)')
+            update.message.reply_text('Choose text color (black, white, gold, navy, maroon):')
         except ValueError:
             update.message.reply_text('الرجاء إدخال رقم صحيح لحجم الخط')
 
     elif data['step'] == 'text_color':
-        data['text_color'] = text
+        color = text.lower()
+        if color not in ALLOWED_COLORS:
+            update.message.reply_text('Please choose one of these colors: black, white, gold, navy, maroon')
+            return
+        data['text_color'] = color
         data['step'] = 'preview'
 
         # إنشاء معاينة
