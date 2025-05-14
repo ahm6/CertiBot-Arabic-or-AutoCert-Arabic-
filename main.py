@@ -223,7 +223,17 @@ async def handle_batch_names(update: Update, context: ContextTypes.DEFAULT_TYPE)
     del user_data[user_id]
 
 async def main() -> None:
-    application = Application.builder().token(TOKEN).job_queue_data(dict(timezone=pytz.UTC)).build()
+    from apscheduler.schedulers.asyncio import AsyncIOScheduler
+    
+    timezone = pytz.timezone('Asia/Riyadh')
+    scheduler = AsyncIOScheduler(timezone=timezone)
+    
+    application = (
+        Application.builder()
+        .token(TOKEN)
+        .job_queue(JobQueue(scheduler=scheduler))
+        .build()
+    )
 
     application.add_handler(CommandHandler("start", start))
     application.add_handler(MessageHandler(filters.PHOTO, handle_image))
