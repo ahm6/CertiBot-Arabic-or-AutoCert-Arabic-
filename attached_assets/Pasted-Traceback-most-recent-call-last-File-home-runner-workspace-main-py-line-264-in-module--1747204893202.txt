@@ -1,0 +1,35 @@
+Traceback (most recent call last):
+  File "/home/runner/workspace/main.py", line 264, in <module>
+    asyncio.run(main())
+  File "/nix/store/clx0mcir7qw8zk36zbr4jra789g3knf6-python3-3.11.10/lib/python3.11/asyncio/runners.py", line 190, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/nix/store/clx0mcir7qw8zk36zbr4jra789g3knf6-python3-3.11.10/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/clx0mcir7qw8zk36zbr4jra789g3knf6-python3-3.11.10/lib/python3.11/asyncio/base_events.py", line 654, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/main.py", line 244, in main
+    Application.builder()
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/telegram/ext/_application.py", line 459, in builder
+    return ApplicationBuilder()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/telegram/ext/_applicationbuilder.py", line 205, in __init__
+    self._job_queue: ODVInput[JobQueue] = DefaultValue(JobQueue())
+                                                       ^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/telegram/ext/_jobqueue.py", line 112, in __init__
+    self.scheduler: "AsyncIOScheduler" = AsyncIOScheduler(  # noqa: UP037
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/apscheduler/schedulers/base.py", line 87, in __init__
+    self.configure(gconfig, **options)
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/apscheduler/schedulers/base.py", line 126, in configure
+    self._configure(config)
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/apscheduler/schedulers/asyncio.py", line 48, in _configure
+    super(AsyncIOScheduler, self)._configure(config)
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/apscheduler/schedulers/base.py", line 697, in _configure
+    self.timezone = astimezone(config.pop('timezone', None)) or get_localzone()
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/apscheduler/util.py", line 93, in astimezone
+    raise TypeError('Only timezones from the pytz library are supported')
+TypeError: Only timezones from the pytz library are supported
