@@ -2,6 +2,7 @@
 import os
 import uuid
 import asyncio
+import pytz
 from io import BytesIO
 from flask import Flask, request, send_file
 from PIL import Image, ImageDraw, ImageFont
@@ -25,7 +26,7 @@ load_dotenv()
 app = Flask(__name__)
 TOKEN = os.getenv('TOKEN') or '7731691794:AAH7j_TcnpATCC65KEFF1z7KdRkz0nW23cs'
 PORT = int(os.environ.get('PORT', 5000))
-URL = os.getenv('REPLIT_URL')  # سيتم تعيينه في Replit
+URL = os.getenv('REPLIT_URL')
 
 # تخزين مؤقت لبيانات المستخدمين
 user_data = {}
@@ -239,15 +240,8 @@ async def handle_batch_names(update: Update, context: ContextTypes.DEFAULT_TYPE)
     del user_data[user_id]
 
 async def main() -> None:
-    # بناء التطبيق مع تعطيل job_queue
-    application = (
-        Application.builder()
-        .token(TOKEN)
-        .job_queue(None)
-        .build()
-    )
+    application = Application.builder().token(TOKEN).build()
 
-    # إضافة handlers
     application.add_handler(CommandHandler("start", start))
     application.add_handler(MessageHandler(filters.PHOTO, handle_image))
     application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_text))
@@ -255,10 +249,9 @@ async def main() -> None:
 
     # بدء Flask في خيط منفصل
     from threading import Thread
-    Thread(target=app.run, kwargs={'host': '0.0.0.0', 'port': PORT}).start()
+    Thread(target=lambda: app.run(host='0.0.0.0', port=PORT, debug=False)).start()
 
-    # بدء البوت
-    await application.run_polling()
+    await application.run_polling(allowed_updates=Update.ALL_TYPES)
 
 if __name__ == '__main__':
     asyncio.run(main())
