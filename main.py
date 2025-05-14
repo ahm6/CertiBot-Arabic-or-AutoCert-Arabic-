@@ -29,7 +29,7 @@ def generate_certificate(cert_id, name):
     draw = ImageDraw.Draw(img)
 
     try:
-        font = ImageFont.truetype("arial.ttf", data['font_size'])
+        font = ImageFont.truetype("Playpen_Sans_Arabic/PlaypenSansArabic-VariableFont_wght.ttf", data['font_size'])
     except:
         font = ImageFont.load_default()
 
@@ -66,7 +66,7 @@ def handle_text(update: Update, context: CallbackContext) -> None:
     data = user_data[user_id]
 
     ALLOWED_COLORS = ['black', 'white', 'gold', 'navy', 'maroon']
-    
+
     if data['step'] == 'x_position':
         try:
             x = float(text)
@@ -115,7 +115,7 @@ def handle_text(update: Update, context: CallbackContext) -> None:
         draw = ImageDraw.Draw(img)
 
         try:
-            font = ImageFont.truetype("arial.ttf", data['font_size'])
+            font = ImageFont.truetype("Playpen_Sans_Arabic/PlaypenSansArabic-VariableFont_wght.ttf", data['font_size'])
         except:
             font = ImageFont.load_default()
 
@@ -176,7 +176,7 @@ def handle_batch_names(update: Update, context: CallbackContext) -> None:
         draw = ImageDraw.Draw(img)
 
         try:
-            font = ImageFont.truetype("arial.ttf", data['font_size'])
+            font = ImageFont.truetype("Playpen_Sans_Arabic/PlaypenSansArabic-VariableFont_wght.ttf", data['font_size'])
         except:
             font = ImageFont.load_default()
 
