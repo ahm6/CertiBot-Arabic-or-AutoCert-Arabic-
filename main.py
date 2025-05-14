@@ -4,6 +4,8 @@ from io import BytesIO
 from flask import Flask, request, send_file
 from PIL import Image, ImageDraw, ImageFont
 from reportlab.pdfgen import canvas
+from bidi.algorithm import get_display
+from arabic_reshaper import reshape
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import Updater, CommandHandler, MessageHandler, Filters, CallbackContext, CallbackQueryHandler
 from dotenv import load_dotenv
@@ -119,7 +121,15 @@ def handle_text(update: Update, context: CallbackContext) -> None:
         except:
             font = ImageFont.load_default()
 
-        draw.text((data['x_position'], data['y_position']), "معاينة", font=font, fill=data['text_color'])
+        preview_text = "معاينة"
+        reshaped_text = reshape(preview_text)
+        bidi_text = get_display(reshaped_text)
+        font = ImageFont.truetype(
+            "Playpen_Sans_Arabic/PlaypenSansArabic-VariableFont_wght.ttf",
+            size=data['font_size'],
+            layout_engine=ImageFont.LAYOUT_RAQM
+        )
+        draw.text((data['x_position'], data['y_position']), bidi_text, font=font, fill=data['text_color'])
 
         img_io = BytesIO()
         img.save(img_io, 'PNG')
@@ -180,7 +190,15 @@ def handle_batch_names(update: Update, context: CallbackContext) -> None:
         except:
             font = ImageFont.load_default()
 
-        draw.text((data['x_position'], data['y_position']), name.strip(), font=font, fill=data['text_color'])
+        text = name.strip()
+        reshaped_text = reshape(text)
+        bidi_text = get_display(reshaped_text)
+        font = ImageFont.truetype(
+            "Playpen_Sans_Arabic/PlaypenSansArabic-VariableFont_wght.ttf",
+            size=data['font_size'],
+            layout_engine=ImageFont.LAYOUT_RAQM
+        )
+        draw.text((data['x_position'], data['y_position']), bidi_text, font=font, fill=data['text_color'])
 
         img_io = BytesIO()
         img.save(img_io, 'PNG')
