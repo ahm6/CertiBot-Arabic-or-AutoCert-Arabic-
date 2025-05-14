@@ -6,8 +6,8 @@ from PIL import Image, ImageDraw, ImageFont
 from reportlab.pdfgen import canvas
 from bidi.algorithm import get_display
 from arabic_reshaper import reshape
+from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes, CallbackQueryHandler
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
-from telegram.ext import Updater, CommandHandler, MessageHandler, Filters, CallbackContext, CallbackQueryHandler
 from dotenv import load_dotenv
 
 load_dotenv()
