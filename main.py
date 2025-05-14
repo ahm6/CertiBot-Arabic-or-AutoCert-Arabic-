@@ -240,23 +240,23 @@ async def handle_batch_names(update: Update, context: ContextTypes.DEFAULT_TYPE)
     del user_data[user_id]
 
 async def main() -> None:
-    application = (
-        Application.builder()
-        .token(TOKEN)
-        .job_queue(None)  # تعطيل JobQueue
-        .build()
-    )
-
+    # تهيئة التطبيق بدون job_queue
+    builder = Application.builder()
+    builder._token = TOKEN  # تعيين التوكن مباشرة
+    application = await builder.initialize()
+    
+    # إضافة المعالجات
     application.add_handler(CommandHandler("start", start))
     application.add_handler(MessageHandler(filters.PHOTO, handle_image))
     application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_text))
-    application.add_handler(CallbackQueryHandler(button_handler))
     application.add_handler(CallbackQueryHandler(button_handler))
 
     # بدء Flask في خيط منفصل
     from threading import Thread
     Thread(target=lambda: app.run(host='0.0.0.0', port=PORT, debug=False)).start()
 
+    # بدء البوت
+    await application.start()
     await application.run_polling(allowed_updates=Update.ALL_TYPES)
 
 if __name__ == '__main__':
