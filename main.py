@@ -1,4 +1,3 @@
-
 import os
 import uuid
 from io import BytesIO
@@ -69,11 +68,16 @@ def handle_text(update: Update, context: CallbackContext) -> None:
     if data['step'] == 'x_position':
         try:
             x = int(text)
-            data['x_position'] = x
+            if x < 1 or x > 2:
+                update.message.reply_text('الرجاء إدخال رقم من 1 إلى 2')
+                return
+            # تحويل الإدخال إلى موضع فعلي
+            img = Image.open(BytesIO(data['certificate']))
+            data['x_position'] = (img.width * x) // 2
             data['step'] = 'y_position'
-            update.message.reply_text('حسناً، الآن أرسل الإحداثي الرأسي (Y)')
+            update.message.reply_text('حسناً، الآن أرسل الإحداثي الرأسي (Y) من 1 إلى 2')
         except ValueError:
-            update.message.reply_text('الرجاء إدخال رقم صحيح للإحداثي الأفقي')
+            update.message.reply_text('الرجاء إدخال رقم من 1 إلى 2')
 
     elif data['step'] == 'y_position':
         try:
