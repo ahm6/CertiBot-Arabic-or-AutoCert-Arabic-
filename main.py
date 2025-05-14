@@ -226,6 +226,7 @@ async def main() -> None:
     application = (
         Application.builder()
         .token(TOKEN)
+        .job_queue(None)
         .build()
     )
 
