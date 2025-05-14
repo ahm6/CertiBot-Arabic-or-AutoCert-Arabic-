@@ -6,8 +6,15 @@ from PIL import Image, ImageDraw, ImageFont
 from reportlab.pdfgen import canvas
 from bidi.algorithm import get_display
 from arabic_reshaper import reshape
-from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes, CallbackQueryHandler
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram.ext import (
+    Application,
+    CommandHandler,
+    MessageHandler,
+    filters,
+    ContextTypes,
+    CallbackQueryHandler
+)
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -43,10 +50,10 @@ def generate_certificate(cert_id, name):
 
     return send_file(img_io, mimetype='image/png')
 
-def start(update: Update, context: CallbackContext) -> None:
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     update.message.reply_text('مرحباً! أرسل لي صورة الشهادة بدون الأسماء لبدأ العملية.')
 
-def handle_image(update: Update, context: CallbackContext) -> None:
+async def handle_image(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     user_id = update.message.from_user.id
     photo_file = update.message.photo[-1].get_file()
     photo_bytes = BytesIO()
@@ -59,7 +66,7 @@ def handle_image(update: Update, context: CallbackContext) -> None:
 
     update.message.reply_text('تم استلام الشهادة. أين موقع الاسم؟ أرسل الإحداثي الأفقي (X)')
 
-def handle_text(update: Update, context: CallbackContext) -> None:
+async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     user_id = update.message.from_user.id
     if user_id not in user_data:
         return
@@ -141,7 +148,7 @@ def handle_text(update: Update, context: CallbackContext) -> None:
                                     InlineKeyboardButton("لا", callback_data="cancel")]
                                 ]))
 
-def button_handler(update: Update, context: CallbackContext) -> None:
+async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
     user_id = query.from_user.id
 
@@ -169,7 +176,7 @@ def button_handler(update: Update, context: CallbackContext) -> None:
         link = f"{URL}/certificate/{cert_id}/اسمك"
         query.edit_message_caption(caption=f'يمكنك مشاركة هذا الرابط:\n{link}\n\nسيتم استبدال "اسمك" بالاسم الذي يدخله المستخدم')
 
-def handle_batch_names(update: Update, context: CallbackContext) -> None:
+async def handle_batch_names(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     user_id = update.message.from_user.id
     if user_id not in user_data or user_data[user_id]['step'] != 'batch_names':
         return
@@ -214,22 +221,21 @@ def handle_batch_names(update: Update, context: CallbackContext) -> None:
     update.message.reply_document(document=pdf_io, filename='شهادات.pdf')
     del user_data[user_id]
 
-def main() -> None:
-    updater = Updater(TOKEN)
-    dispatcher = updater.dispatcher
+async def main() -> None:
+    application = Application.builder().token(TOKEN).build()
 
-    dispatcher.add_handler(CommandHandler("start", start))
-    dispatcher.add_handler(MessageHandler(Filters.photo, handle_image))
-    dispatcher.add_handler(MessageHandler(Filters.text & ~Filters.command, handle_text))
-    dispatcher.add_handler(CallbackQueryHandler(button_handler))
+    application.add_handler(CommandHandler("start", start))
+    application.add_handler(MessageHandler(filters.PHOTO, handle_image))
+    application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_text))
+    application.add_handler(CallbackQueryHandler(button_handler))
 
     # بدء Flask في خيط منفصل
     from threading import Thread
     Thread(target=app.run, kwargs={'host': '0.0.0.0', 'port': PORT}).start()
 
     # بدء البوت
-    updater.start_polling()
-    updater.idle()
+    await application.run_polling()
 
 if __name__ == '__main__':
-    main()
+    import asyncio
+    asyncio.run(main())
